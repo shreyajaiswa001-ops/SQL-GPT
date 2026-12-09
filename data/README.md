@@ -1,0 +1,2 @@
+# SQL-GPT data handoff
+Synthetic employee dataset. Use dataset.py: make_loader(path, tokenizer_path, batch_size=32, context_length=256, shuffle=True) for train. Labels already shifted; ignore_index=-100. Use actual vocab_size and token IDs in dataset_stats.json. For inference use format_prompt(schema, question) exactly. Validation/test shuffle=False. Compare reference and predicted results on the agreed backend DB.

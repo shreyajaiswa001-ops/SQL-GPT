@@ -1,0 +1,74 @@
+{
+    "seed": 42,
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department TEXT, salary INTEGER, experience INTEGER, city TEXT);",
+    "context_length": 256,
+    "vocab_size": 714,
+    "special_token_ids": {
+        "<PAD>": 0,
+        "<BOS>": 1,
+        "<EOS>": 2,
+        "<UNK>": 3,
+        "<SCHEMA>": 4,
+        "<QUESTION>": 5,
+        "<SQL>": 6
+    },
+    "raw_records": 3585,
+    "invalid_sql": 0,
+    "split_sizes": {
+        "train": 2879,
+        "validation": 353,
+        "test": 353
+    },
+    "usable_split_sizes": {
+        "train": 2879,
+        "validation": 353,
+        "test": 353
+    },
+    "overlength_skipped": {
+        "train": 0,
+        "validation": 0,
+        "test": 0
+    },
+    "family_counts": {
+        "train": {
+            "combined_salary": 2384,
+            "salary_filter": 150,
+            "top_k": 72,
+            "between": 93,
+            "department_aggregate": 60,
+            "category_filter": 30,
+            "category_count": 30,
+            "experience_filter": 33,
+            "count_all": 3,
+            "aggregate": 12,
+            "group": 6,
+            "select_all": 3,
+            "distinct": 3
+        },
+        "validation": {
+            "combined_salary": 296,
+            "department_aggregate": 6,
+            "salary_filter": 18,
+            "category_filter": 3,
+            "between": 12,
+            "experience_filter": 6,
+            "top_k": 9,
+            "category_count": 3
+        },
+        "test": {
+            "combined_salary": 296,
+            "salary_filter": 18,
+            "category_count": 3,
+            "between": 12,
+            "experience_filter": 6,
+            "department_aggregate": 6,
+            "category_filter": 3,
+            "top_k": 9
+        }
+    },
+    "split_policy": "exact schema/SQL groups kept disjoint; small families train-only; template overlap remains",
+    "label_policy": "already shifted, SQL+EOS only; ignore_index=-100",
+    "balanced_train_samples": 735,
+    "balancing_method": "Undersampling combined salary filters",
+    "balanced_train_file": "train_balanced.jsonl"
+}
