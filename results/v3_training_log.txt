@@ -1,0 +1,22 @@
+SQL-GPT V3 Training Log
+Device: cpu
+Initialized from: checkpoints/sql_gpt_v2.pth (fresh AdamW optimizer, lr=0.0001)
+Parameters: 4,276,224
+Train dataset: C:\Users\HP\Downloads\SQL_GPT_Training_Data_and_Tokenizer_v3\train_v3.jsonl (2184 samples)
+Validation dataset: C:\Users\HP\Downloads\SQL_GPT_Training_Data_and_Tokenizer_v3\validation.jsonl (353 samples)
+Tokenizer: C:\Users\HP\Downloads\SQL_GPT_Training_Data_and_Tokenizer_v3\tokenizer.json (vocab_size=714)
+Hyperparameters: batch_size=32, lr=0.0001, epochs=8, context_length=256, seed=42
+Duration: 563.20s
+
+Epoch 001/008 | Train Loss: 0.3362 | Val Loss: 0.0065
+Epoch 002/008 | Train Loss: 0.1293 | Val Loss: 0.0071
+Epoch 003/008 | Train Loss: 0.0896 | Val Loss: 0.0059
+Epoch 004/008 | Train Loss: 0.0715 | Val Loss: 0.0059
+Epoch 005/008 | Train Loss: 0.0654 | Val Loss: 0.0058
+Epoch 006/008 | Train Loss: 0.0599 | Val Loss: 0.0061
+Epoch 007/008 | Train Loss: 0.0550 | Val Loss: 0.0063
+Epoch 008/008 | Train Loss: 0.0508 | Val Loss: 0.0063
+
+Best Val Loss: 0.0058
+Saved checkpoint: checkpoints/sql_gpt_v3.pth
+Saved plot: results\v3_loss_curve.png

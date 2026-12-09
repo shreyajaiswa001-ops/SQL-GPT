@@ -10,7 +10,7 @@ from model.generate import generate_sql as model_generate_sql
 # Project paths
 BASE_DIR = Path(__file__).resolve().parents[1]
 
-CHECKPOINT_PATH = BASE_DIR / "checkpoints" / "best_model.pt"
+CHECKPOINT_PATH = BASE_DIR / "checkpoints" / "sql_gpt_v3.pth"
 TOKENIZER_PATH = BASE_DIR / "data" / "tokenizer.json"
 SCHEMA_PATH = BASE_DIR / "data" / "schema.sql"
 

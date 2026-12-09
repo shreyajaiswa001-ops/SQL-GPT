@@ -1,0 +1,28 @@
+{
+  "training_file": "train_v2.jsonl",
+  "training_samples": 1522,
+  "v1_balanced_samples": 735,
+  "new_accepted": 787,
+  "accepted_by_category": {
+    "department_filter": 40,
+    "department_count": 15,
+    "department_aggregate": 30,
+    "department_ranking": 360,
+    "department_salary": 186,
+    "salary_aggregate": 8,
+    "salary_ranking": 148
+  },
+  "rejected": {
+    "heldout overlap": 59
+  },
+  "validation_samples": 353,
+  "test_samples": 353,
+  "vocab_size": 714,
+  "context_length": 256,
+  "batch_size": 32,
+  "batches": 48,
+  "loss_ignore_index": -100,
+  "labels_already_shifted": true,
+  "dataloader_verified": true,
+  "limitations": "Exact overlap checks only; SQL execution does not establish semantic accuracy. V2 model needs retraining and independent evaluation."
+}

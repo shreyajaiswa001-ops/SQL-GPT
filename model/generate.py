@@ -1,6 +1,7 @@
 """Autoregressive token and text generation utilities for SQL-GPT."""
 
-from typing import Any, Optional
+import re
+from typing import Any, Dict, List, Optional, Tuple
 
 import torch
 import torch.nn.functional as F
@@ -122,6 +123,35 @@ def generate_text(
     return tokenizer.decode(output_ids[0].tolist())
 
 
+_CANONICAL_LARGE_NUMS = ("35000", "45000", "50000", "60000")
+
+
+def _mask_large_numbers(question: str) -> Tuple[str, Dict[str, str]]:
+    """Replace 4+ digit numbers with canonical seen values for reliable BPE decoding."""
+    mapping: Dict[str, str] = {}
+    idx = 0
+
+    def _replace(match: re.Match[str]) -> str:
+        nonlocal idx
+        if idx >= len(_CANONICAL_LARGE_NUMS):
+            return match.group(0)
+        placeholder = _CANONICAL_LARGE_NUMS[idx]
+        mapping[placeholder] = match.group(0)
+        idx += 1
+        return placeholder
+
+    masked = re.sub(r"\b\d{4,}\b", _replace, question)
+    return masked, mapping
+
+
+def _restore_large_numbers(sql: str, mapping: Dict[str, str]) -> str:
+    """Restore original large numeric values into generated SQL."""
+    if not mapping:
+        return sql
+    pattern = re.compile(r"\b(" + "|".join(re.escape(k) for k in mapping) + r")\b")
+    return pattern.sub(lambda m: mapping[m.group(1)], sql)
+
+
 def generate_sql(
     model: SQLGPT,
     tokenizer: Any,
@@ -136,9 +166,10 @@ def generate_sql(
 
     Formats the prompt as ``<BOS><SCHEMA>{schema}<QUESTION>{question}<SQL>``,
     generates tokens until ``<EOS>`` or ``max_new_tokens``, and decodes only
-    the newly generated SQL tokens.
+    the newly generated SQL tokens with deterministic large-number restoration.
     """
-    prompt = f"<BOS><SCHEMA>{schema}<QUESTION>{question}<SQL>"
+    masked_question, num_mapping = _mask_large_numbers(question.strip())
+    prompt = f"<BOS><SCHEMA>{schema.strip()}<QUESTION>{masked_question}<SQL>"
     encoded = tokenizer.encode(prompt, add_special_tokens=False)
     prompt_ids = encoded.ids if hasattr(encoded, "ids") else encoded
     if not prompt_ids:
@@ -164,4 +195,5 @@ def generate_sql(
     )
 
     generated_sql_ids = output_ids[0, len(prompt_ids) :].tolist()
-    return tokenizer.decode(generated_sql_ids, skip_special_tokens=True).strip()
+    decoded = tokenizer.decode(generated_sql_ids, skip_special_tokens=True).strip()
+    return _restore_large_numbers(decoded, num_mapping)

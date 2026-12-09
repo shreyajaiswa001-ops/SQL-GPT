@@ -1,0 +1,30 @@
+{
+  "training_file": "train_v3.jsonl",
+  "training_samples": 2184,
+  "v2_training_samples": 1522,
+  "new_accepted": 662,
+  "accepted_by_category": {
+    "sorting_without_limit": 112,
+    "max_min_synonyms": 96,
+    "salary_between": 454
+  },
+  "rejected": {
+    "legacy_heldout_overlap": 28,
+    "duplicate_question": 14
+  },
+  "validation_samples": 353,
+  "test_samples": 353,
+  "vocab_size": 714,
+  "context_length": 256,
+  "batch_size": 32,
+  "batches": 69,
+  "loss_ignore_index": -100,
+  "labels_already_shifted": true,
+  "new_exact_heldout_question_overlap": 0,
+  "new_exact_heldout_sql_overlap": 0,
+  "original_train_exact_question_overlap": 0,
+  "original_train_exact_sql_overlap": 0,
+  "sql_execution_check": "passed on populated synthetic SQLite database",
+  "dataloader_verified": false,
+  "limitations": "New exact overlaps excluded; templates and semantic equivalents may still overlap. SQL execution is not a semantic accuracy test. Run verify_v3.py in Colab. Dev regression examples are not independent final test cases."
+}

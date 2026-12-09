@@ -225,6 +225,8 @@ class Trainer:
         val_loader: Optional[DataLoader] = None,
         resume_from: Optional[Union[str, Path]] = None,
         verbose: bool = True,
+        best_filename: str = "best_model.pt",
+        latest_filename: Optional[str] = "latest_checkpoint.pt",
     ) -> Dict[str, List[float]]:
         """Train the model for ``config.epochs`` with optional validation and resumption."""
         start_epoch = 0
@@ -259,7 +261,7 @@ class Trainer:
                 if val_loss < self.best_val_loss:
                     self.best_val_loss = val_loss
                     save_checkpoint(
-                        ckpt_dir / "best_model.pt",
+                        ckpt_dir / best_filename,
                         model=self.model,
                         optimizer=self.optimizer,
                         scaler=self.scaler,
@@ -270,17 +272,18 @@ class Trainer:
                         training_config=self.config,
                     )
 
-            save_checkpoint(
-                ckpt_dir / "latest_checkpoint.pt",
-                model=self.model,
-                optimizer=self.optimizer,
-                scaler=self.scaler,
-                epoch=epoch,
-                train_losses=self.train_losses,
-                val_losses=self.val_losses,
-                best_val_loss=self.best_val_loss,
-                training_config=self.config,
-            )
+            if latest_filename is not None:
+                save_checkpoint(
+                    ckpt_dir / latest_filename,
+                    model=self.model,
+                    optimizer=self.optimizer,
+                    scaler=self.scaler,
+                    epoch=epoch,
+                    train_losses=self.train_losses,
+                    val_losses=self.val_losses,
+                    best_val_loss=self.best_val_loss,
+                    training_config=self.config,
+                )
 
             if verbose:
                 msg = f"Epoch {epoch:03d}/{self.config.epochs:03d} | Train Loss: {train_loss:.4f}"
@@ -296,13 +299,43 @@ class Trainer:
     def plot_losses(
         self,
         results_dir: Optional[Union[str, Path]] = None,
+        train_filename: str = "training_loss.png",
+        val_filename: str = "validation_loss.png",
+        combined_filename: Optional[str] = None,
     ) -> Tuple[Path, Optional[Path]]:
         """Plot and save Training Loss vs Epochs and Validation Loss vs Epochs."""
         out_dir = Path(results_dir) if results_dir is not None else Path(self.config.results_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        train_plot_path = out_dir / "training_loss.png"
         epochs = list(range(1, len(self.train_losses) + 1))
+
+        if combined_filename is not None:
+            combined_path = out_dir / combined_filename
+            plt.figure(figsize=(8, 5))
+            plt.plot(epochs, self.train_losses, marker="o", linewidth=2, label="Training Loss")
+            if self.val_losses:
+                val_epochs = [
+                    (i + 1) * self.config.eval_interval for i in range(len(self.val_losses))
+                ]
+                plt.plot(
+                    val_epochs,
+                    self.val_losses,
+                    marker="s",
+                    color="tab:orange",
+                    linewidth=2,
+                    label="Validation Loss",
+                )
+            plt.title("Training & Validation Loss vs Epochs")
+            plt.xlabel("Epoch")
+            plt.ylabel("Cross-Entropy Loss")
+            plt.grid(True, linestyle="--", alpha=0.5)
+            plt.legend()
+            plt.tight_layout()
+            plt.savefig(combined_path, dpi=150)
+            plt.close()
+            return combined_path, None
+
+        train_plot_path = out_dir / train_filename
 
         plt.figure(figsize=(8, 5))
         plt.plot(epochs, self.train_losses, marker="o", linewidth=2, label="Training Loss")
@@ -317,7 +350,7 @@ class Trainer:
 
         val_plot_path: Optional[Path] = None
         if self.val_losses:
-            val_plot_path = out_dir / "validation_loss.png"
+            val_plot_path = out_dir / val_filename
             val_epochs = [
                 (i + 1) * self.config.eval_interval for i in range(len(self.val_losses))
             ]
